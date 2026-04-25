@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI协作思维训练计划</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --ink: #1A1A1A;
+      --ink-2: #4A4A4A;
+      --ink-3: #888888;
+      --ink-4: #C0C0C0;
+      --line: #EAEAE5;
+      --line-soft: #F0F0EB;
+      --accent: #1A1A1A;
+      --hover: #F5F5F0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    /* Header */
+    .header {
+      padding: 64px 24px 48px;
+      max-width: 960px;
+      margin: 0 auto;
+      border-bottom: 1px solid var(--line);
+    }
+    .header-tag {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--ink-3);
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+    .header-sub {
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .header-meta {
+      display: flex;
+      gap: 24px;
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .header-meta span::before {
+      content: "·";
+      margin-right: 8px;
+      color: var(--ink-4);
+    }
+    .header-meta span:first-child::before { content: ""; margin-right: 0; }
+    
+    .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 80px; }
+    
+    /* Progress */
+    .progress-section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+    .progress-label {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+    .progress-pct {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-bar {
+      height: 2px;
+      background: var(--line);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--ink);
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+    .week-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 24px;
+      border-top: 1px solid var(--line-soft);
+      padding-top: 20px;
+    }
+    .week-stat {
+      text-align: left;
+      padding: 0 16px;
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-left: 1px solid var(--line-soft);
+    }
+    .week-stat:first-child { border-left: none; padding-left: 0; }
+    .week-stat-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+    }
+    
+    /* Top Tabs (每日计划/阅读/PH) */
+    .top-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .top-tab {
+      padding: 14px 20px 14px 0;
+      margin-right: 28px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-3);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s;
+    }
+    .top-tab:hover { color: var(--ink-2); }
+    .top-tab.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .top-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 28px;
+      height: 2px;
+      background: var(--ink);
+    }
+    
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    
+    /* Week Tabs (in 每日计划) */
+    .week-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .week-tab {
+      flex: 1;
+      min-width: 140px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+    }
+    .week-tab:hover {
+      border-color: var(--ink-3);
+    }
+    .week-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .week-tab-label {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .week-tab.active .week-tab-label { color: var(--ink-4); }
+    .week-tab-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .week-tab.active .week-tab-title { color: var(--surface); }
+    .week-tab-progress {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .week-tab.active .week-tab-progress { color: var(--ink-4); }
+    
+    .week-pane { display: none; }
+    .week-pane.active { display: block; }
+    
+    /* Week intro */
+    .week-intro {
+      padding: 24px 0 28px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+    .week-intro-num {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .week-intro-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+    .week-intro-goal {
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    
+    /* Day Block */
+    .day-block {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .day-block:last-child { border-bottom: none; }
+    
+    .day-header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .day-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .day-theme {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      flex: 1;
+    }
+    .day-time {
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .task {
+      padding: 10px 0 10px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: background 0.1s;
+    }
+    .task:hover { background: var(--hover); margin: 0 -8px; padding-left: 24px; padding-right: 8px; }
+    
+    .task-check {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid var(--ink-4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 3px;
+      transition: all 0.15s;
+    }
+    .task-check:hover { border-color: var(--ink-2); }
+    .task-check.checked {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .task-check.checked::after {
+      content: "";
+      width: 4px;
+      height: 7px;
+      border-right: 1.5px solid white;
+      border-bottom: 1.5px solid white;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+    .task-content { flex: 1; }
+    .task-text {
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+    .task-check.checked + .task-content .task-text {
+      color: var(--ink-3);
+      text-decoration: line-through;
+      text-decoration-color: var(--ink-4);
+    }
+    .task-tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      margin-right: 6px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      vertical-align: middle;
+      border: 1px solid;
+      border-radius: 2px;
+    }
+    .tag-think { color: #8B6F00; border-color: #E5D5A0; }
+    .tag-ask { color: #4A2C8C; border-color: #D4C5EC; }
+    .tag-do { color: #1F5C3A; border-color: #B8DDC8; }
+    .tag-read { color: #8C3F00; border-color: #E5C8A8; }
+    .tag-watch { color: #1A4A8C; border-color: #B8CFE5; }
+    .tag-write { color: #8C2C5C; border-color: #E5B8D0; }
+    
+    /* Section */
+    .section-title {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 600;
+      margin: 32px 0 16px;
+    }
+    
+    .book-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+    @media (max-width: 640px) {
+      .book-list { grid-template-columns: 1fr; }
+      .week-tab { min-width: calc(50% - 4px); }
+    }
+    
+    .book-card {
+      background: var(--surface);
+      padding: 22px;
+      transition: background 0.15s;
+    }
+    .book-card:hover { background: var(--hover); }
+    .book-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .book-meta {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-bottom: 12px;
+      letter-spacing: 0.3px;
+    }
+    .book-why {
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .book-week {
+      display: inline-block;
+      font-size: 10px;
+      padding: 3px 8px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--surface);
+      font-weight: 600;
+    }
+    
+    /* PH Guide */
+    .ph-list { background: var(--surface); border: 1px solid var(--line); }
+    .ph-step {
+      display: flex;
+      gap: 20px;
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .ph-step:last-child { border-bottom: none; }
+    .ph-step-num {
+      flex-shrink: 0;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink-4);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      letter-spacing: -1px;
+      min-width: 36px;
+    }
+    .ph-step-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .ph-step-desc {
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+    
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--ink-3);
+      align-items: center;
+    }
+    .legend-label {
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    
+    /* Tips */
+    .tips-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--ink);
+      padding: 22px 24px;
+      margin-top: 32px;
+    }
+    .tips-title {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--ink);
+    }
+    .tips-list {
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.85;
+    }
+    .tips-list strong { color: var(--ink); font-weight: 600; }
+    
+    .footer {
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-top: 1px solid var(--line);
+      margin-top: 48px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">Training Plan</div>
+  <h1>AI协作思维训练</h1>
+  <div class="header-sub">从"马车思维"到"汽车思维" · 重新理解AI能为设计做什么</div>
+  <div class="header-meta">
+    <span>4周</span>
+    <span>28天</span>
+    <span>每天15-30分钟</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-label">总体进度</span>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="week-stats">
+      <div class="week-stat"><span class="week-stat-num" id="w1stat">0/7</span>第1周</div>
+      <div class="week-stat"><span class="week-stat-num" id="w2stat">0/7</span>第2周</div>
+      <div class="week-stat"><span class="week-stat-num" id="w3stat">0/7</span>第3周</div>
+      <div class="week-stat"><span class="week-stat-num" id="w4stat">0/7</span>第4周</div>
+    </div>
+  </div>
+
+  <!-- Top Tabs -->
+  <div class="top-tabs">
+    <div class="top-tab active" onclick="switchTopTab(0)">每日计划</div>
+    <div class="top-tab" onclick="switchTopTab(1)">阅读清单</div>
+    <div class="top-tab" onclick="switchTopTab(2)">观察指南</div>
+  </div>
+
+  <!-- Tab 1: 每日计划 -->
+  <div class="tab-content active">
+
+    <div class="legend">
+      <span class="legend-label">类型</span>
+      <span class="task-tag tag-think">思考</span>
+      <span class="task-tag tag-ask">提问</span>
+      <span class="task-tag tag-do">动手</span>
+      <span class="task-tag tag-read">阅读</span>
+      <span class="task-tag tag-watch">观察</span>
+      <span class="task-tag tag-write">输出</span>
+    </div>
+
+    <!-- Week Tabs -->
+    <div class="week-tabs">
+      <div class="week-tab active" onclick="switchWeek(1)" id="wt1">
+        <div class="week-tab-label">Week 1</div>
+        <div class="week-tab-title">打破"AI是工具"的认知</div>
+        <div class="week-tab-progress" id="wtp1">0/7</div>
+      </div>
+      <div class="week-tab" onclick="switchWeek(2)" id="wt2">
+        <div class="week-tab-label">Week 2</div>
+        <div class="week-tab-title">学会"问对问题"</div>
+        <div class="week-tab-progress" id="wtp2">0/7</div>
+      </div>
+      <div class="week-tab" onclick="switchWeek(3)" id="wt3">
+        <div class="week-tab-label">Week 3</div>
+        <div class="week-tab-title">用AI做"以前做不到的事"</div>
+        <div class="week-tab-progress" id="wtp3">0/7</div>
+      </div>
+      <div class="week-tab" onclick="switchWeek(4)" id="wt4">
+        <div class="week-tab-label">Week 4</div>
+        <div class="week-tab-title">建立你的"AI协作框架"</div>
+        <div class="week-tab-progress" id="wtp4">0/7</div>
+      </div>
+    </div>
+
+    <!-- Week 1 Pane -->
+    <div class="week-pane active" id="wp1">
+      <div class="week-intro">
+        <div class="week-intro-num">Week 01</div>
+        <div class="week-intro-title">打破"AI是工具"的认知</div>
+        <div class="week-intro-goal">体验"AI不是画笔，是思考伙伴"</div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 1</span>
+          <span class="day-theme">建立认知 · 准备工具</span>
+          <span class="day-time">25 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d1t1')" id="d1t1"></div>
+          <div class="task-content"><span class="task-tag tag-read">阅读</span><span class="task-text">阅读《设计心理学1》第1章"日常事物中的设计心理学"（10分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d1t2')" id="d1t2"></div>
+          <div class="task-content"><span class="task-tag tag-do">动手</span><span class="task-text">建立"AI协作笔记"文档（Notion/飞书/MD都行），分4个标题：思考记录 / 实验日志 / 灵感库 / 提问模板（10分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d1t3')" id="d1t3"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">写一段100字的"我对AI的初始假设"——记录现在你是怎么看AI的，4周后会回头看（5分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 2</span>
+          <span class="day-theme">荒诞假设练习 · 第1次</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d2t1')" id="d2t1"></div>
+          <div class="task-content"><span class="task-tag tag-think">思考</span><span class="task-text">拿PC客户端改版的某个功能（如右侧栏定位），问AI："如果有无限资源，最疯狂的解决方案是什么？给我10个"</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d2t2')" id="d2t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">从10个想法里挑1个最有启发的，写下"为什么这个角度我之前没想过"（5分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d2t3')" id="d2t3"></div>
+          <div class="task-content"><span class="task-tag tag-read">阅读</span><span class="task-text">《设计心理学1》第2章"日常行为心理学"（10分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 3</span>
+          <span class="day-theme">挑战常识练习</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d3t1')" id="d3t1"></div>
+          <div class="task-content"><span class="task-tag tag-think">思考</span><span class="task-text">找一个流媒体PC端"行业标配"设计（如左侧导航、海报墙），问AI："这个设计有哪些隐含假设？每个假设给我反例"（15分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d3t2')" id="d3t2"></div>
+          <div class="task-content"><span class="task-tag tag-watch">观察</span><span class="task-text">打开 Product Hunt → AI分类，看3个新产品，每个用30秒回答："它没有AI还存在吗？"（10分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d3t3')" id="d3t3"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">在笔记里记录1个"被推翻的假设"和1个"PH灵感"（5分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 4</span>
+          <span class="day-theme">用户视角放大</span>
+          <span class="day-time">25 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d4t1')" id="d4t1"></div>
+          <div class="task-content"><span class="task-tag tag-ask">提问</span><span class="task-text">让AI模拟5种用户（年轻男性/中年男性/学生/上班族/失眠者）使用流媒体PC端找片的完整心理活动——不是行为，是心理（20分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d4t2')" id="d4t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">记录"哪个用户视角让你发现了设计盲点"（5分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 5</span>
+          <span class="day-theme">阅读 + 应用</span>
+          <span class="day-time">25 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d5t1')" id="d5t1"></div>
+          <div class="task-content"><span class="task-tag tag-read">阅读</span><span class="task-text">《AI 2041》挑1个科幻短篇（任选）（15分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d5t2')" id="d5t2"></div>
+          <div class="task-content"><span class="task-tag tag-think">思考</span><span class="task-text">读完后写下："这个故事里AI改变了用户什么习惯？这个改变在我们产品里有没有可能？"（10分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 6</span>
+          <span class="day-theme">PH深度观察</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d6t1')" id="d6t1"></div>
+          <div class="task-content"><span class="task-tag tag-watch">观察</span><span class="task-text">PH周观察：精读5个AI产品，重点看它们的onboarding和首屏设计（20分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d6t2')" id="d6t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">记录1个"哇时刻"——截图+一句话说明"为什么哇"（10分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 7</span>
+          <span class="day-theme">周复盘</span>
+          <span class="day-time">20 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d7t1')" id="d7t1"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">回答3个问题：① 这周哪个练习让你"哎原来还可以这样想"？② AI给你的最大启发是什么？③ 你对AI的认知和Day 1相比变了什么？（20分钟）</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 2 Pane -->
+    <div class="week-pane" id="wp2">
+      <div class="week-intro">
+        <div class="week-intro-num">Week 02</div>
+        <div class="week-intro-title">学会"问对问题"</div>
+        <div class="week-intro-goal">AI的输出质量 = 你提问的质量</div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 8</span>
+          <span class="day-theme">提问基础</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d8t1')" id="d8t1"></div>
+          <div class="task-content"><span class="task-tag tag-read">阅读</span><span class="task-text">读 promptingguide.ai "Prompt 基础概念"章节（中文版）（15分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d8t2')" id="d8t2"></div>
+          <div class="task-content"><span class="task-tag tag-do">动手</span><span class="task-text">在笔记的"提问模板"区，写下你今天学到的3个提问技巧（15分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 9</span>
+          <span class="day-theme">同一问题，三种问法</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d9t1')" id="d9t1"></div>
+          <div class="task-content"><span class="task-tag tag-ask">提问</span><span class="task-text">拿"右侧栏定位"这个问题，用3种方式问AI：A.直接要答案 B.要框架 C.要批判（25分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d9t2')" id="d9t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">记录"哪种问法对我最有价值，为什么"（5分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 10</span>
+          <span class="day-theme">让AI挑战你</span>
+          <span class="day-time">25 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d10t1')" id="d10t1"></div>
+          <div class="task-content"><span class="task-tag tag-ask">提问</span><span class="task-text">把你正在做的某个设计方案发给AI："你是苛刻的用户，从3个角度批评，每个给具体反驳"（20分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d10t2')" id="d10t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">记录"最刺痛我的那个批评"——它是不是真的有问题？（5分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 11</span>
+          <span class="day-theme">AI模拟同事</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d11t1')" id="d11t1"></div>
+          <div class="task-content"><span class="task-tag tag-ask">提问</span><span class="task-text">让AI分别扮演产品经理/开发/老板/用户，对同一方案给意见（25分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d11t2')" id="d11t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">记录"哪个角色的意见最让我意外"（5分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 12</span>
+          <span class="day-theme">阅读 + 提问应用</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d12t1')" id="d12t1"></div>
+          <div class="task-content"><span class="task-tag tag-read">阅读</span><span class="task-text">《思考，快与慢》第1部分"两个系统"概要（15分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d12t2')" id="d12t2"></div>
+          <div class="task-content"><span class="task-tag tag-think">思考</span><span class="task-text">问AI："用户在我的产品里，哪些场景是系统1（快思考）主导，哪些是系统2？这对设计有什么影响？"（15分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 13</span>
+          <span class="day-theme">PH深度观察 · 提问视角</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d13t1')" id="d13t1"></div>
+          <div class="task-content"><span class="task-tag tag-watch">观察</span><span class="task-text">PH周观察：精读5个AI产品，看它们如何设计"用户怎么对AI说话"——是对话框、按钮、还是其他形式（20分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d13t2')" id="d13t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">记录2个"AI交互模式"截图+分析（10分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 14</span>
+          <span class="day-theme">周复盘 · 沉淀提问模板</span>
+          <span class="day-time">25 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d14t1')" id="d14t1"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">在笔记的"提问模板"区，整理出3-5个你这周用过的、效果最好的提问句式，做成你专属的模板库（25分钟）</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 3 Pane -->
+    <div class="week-pane" id="wp3">
+      <div class="week-intro">
+        <div class="week-intro-num">Week 03</div>
+        <div class="week-intro-title">用AI做"以前做不到的事"</div>
+        <div class="week-intro-goal">体验"汽车"能去哪里，马车去不了</div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 15</span>
+          <span class="day-theme">选题 + 启动</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d15t1')" id="d15t1"></div>
+          <div class="task-content"><span class="task-tag tag-think">思考</span><span class="task-text">确定本周项目题目（建议：用AI重新设计PC端"右侧栏"——做3个完全不同方向的可交互原型）（10分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d15t2')" id="d15t2"></div>
+          <div class="task-content"><span class="task-tag tag-do">动手</span><span class="task-text">用AI生成方向1的初步原型（HTML或Figma）——"上下文感知助手"型（20分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 16</span>
+          <span class="day-theme">原型迭代1</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d16t1')" id="d16t1"></div>
+          <div class="task-content"><span class="task-tag tag-do">动手</span><span class="task-text">完善方向1，让它可以点击交互（25分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d16t2')" id="d16t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">记录"今天AI帮了什么 + 我判断了什么"（5分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 17</span>
+          <span class="day-theme">原型方向2</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d17t1')" id="d17t1"></div>
+          <div class="task-content"><span class="task-tag tag-do">动手</span><span class="task-text">用AI生成方向2的原型——"找片足迹"型（聚合用户行为）（25分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d17t2')" id="d17t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">记录今日实验日志（5分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 18</span>
+          <span class="day-theme">原型方向3</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d18t1')" id="d18t1"></div>
+          <div class="task-content"><span class="task-tag tag-do">动手</span><span class="task-text">用AI生成方向3的原型——"主动对话"型（AI主动引导找片）（25分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d18t2')" id="d18t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">记录今日实验日志（5分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 19</span>
+          <span class="day-theme">阅读 + 反思</span>
+          <span class="day-time">25 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d19t1')" id="d19t1"></div>
+          <div class="task-content"><span class="task-tag tag-read">阅读</span><span class="task-text">《设计中的设计》"什么是设计"章节（15分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d19t2')" id="d19t2"></div>
+          <div class="task-content"><span class="task-tag tag-think">思考</span><span class="task-text">用原研哉的视角问自己："我做的3个原型，哪个'重新发现了已知事物的意义'？"（10分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 20</span>
+          <span class="day-theme">PH观察 + 对比</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d20t1')" id="d20t1"></div>
+          <div class="task-content"><span class="task-tag tag-watch">观察</span><span class="task-text">PH周观察：找3个"AI-native"产品（没有AI就不存在的），分析它们的核心交互逻辑（20分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d20t2')" id="d20t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">对比：我做的3个原型里，哪个最接近"AI-native"？哪个还是"AI功能"？（10分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 21</span>
+          <span class="day-theme">周复盘 + 选定最佳方向</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d21t1')" id="d21t1"></div>
+          <div class="task-content"><span class="task-tag tag-think">思考</span><span class="task-text">从3个原型里，选出"最不可能马车做出来的那个"，作为下周文章的核心案例（10分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d21t2')" id="d21t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">回答："这件事如果不用AI，我会做吗？需要多久？我做这3个原型一共花了多少时间？"（20分钟）</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 4 Pane -->
+    <div class="week-pane" id="wp4">
+      <div class="week-intro">
+        <div class="week-intro-num">Week 04</div>
+        <div class="week-intro-title">建立你自己的"AI协作框架"</div>
+        <div class="week-intro-goal">把前3周的经验，沉淀成你自己的方法论</div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 22</span>
+          <span class="day-theme">提炼框架</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d22t1')" id="d22t1"></div>
+          <div class="task-content"><span class="task-tag tag-think">思考</span><span class="task-text">回看3周笔记，提炼出"我和AI协作的3-5个核心原则"（20分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d22t2')" id="d22t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">在笔记的新区域写下这些原则——这是你的方法论雏形（10分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 23</span>
+          <span class="day-theme">文章构思</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d23t1')" id="d23t1"></div>
+          <div class="task-content"><span class="task-tag tag-think">思考</span><span class="task-text">确定文章主题（建议三选一）：① 我4周AI协作训练的真实记录 ② 设计师用AI的3个层次 ③ 一个PC端右侧栏的重新设计（15分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d23t2')" id="d23t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">写文章大纲（5个段落，每段一句话）（15分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 24</span>
+          <span class="day-theme">写作 · 上半部分</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d24t1')" id="d24t1"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">写文章前半部分（约1000字）——别追求完美，写出来再改（30分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 25</span>
+          <span class="day-theme">写作 · 下半部分</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d25t1')" id="d25t1"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">写文章后半部分（约1000字），完成初稿（30分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 26</span>
+          <span class="day-theme">让AI批评你的文章</span>
+          <span class="day-time">25 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d26t1')" id="d26t1"></div>
+          <div class="task-content"><span class="task-tag tag-ask">提问</span><span class="task-text">把文章发给AI："找出3个最弱的论点，给我具体改进建议"（10分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d26t2')" id="d26t2"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">根据建议修改文章（15分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 27</span>
+          <span class="day-theme">发布选择</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d27t1')" id="d27t1"></div>
+          <div class="task-content"><span class="task-tag tag-do">动手</span><span class="task-text">选择发布渠道：① 公司内部知识库 ② 站酷/Behance ③ 个人公众号/即刻 ④ 只存自己的方法论文档（15分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d27t2')" id="d27t2"></div>
+          <div class="task-content"><span class="task-tag tag-do">动手</span><span class="task-text">完成发布动作，或者把文章正式存入你的"个人方法论"文档（15分钟）</span></div>
+        </div>
+      </div>
+
+      <div class="day-block">
+        <div class="day-header">
+          <span class="day-num">DAY 28</span>
+          <span class="day-theme">28天总复盘</span>
+          <span class="day-time">30 min</span>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d28t1')" id="d28t1"></div>
+          <div class="task-content"><span class="task-tag tag-write">输出</span><span class="task-text">回头看Day 1写的"我对AI的初始假设"，对比现在的认知，写下"我的认知发生了什么变化"（15分钟）</span></div>
+        </div>
+        <div class="task">
+          <div class="task-check" onclick="tc(this,'d28t2')" id="d28t2"></div>
+          <div class="task-content"><span class="task-tag tag-think">思考</span><span class="task-text">规划下一个4周的方向：是继续深化这套训练？还是开始新的实验？或者把这套训练发展成一门小课程？（15分钟）</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Tab 2: 阅读清单 -->
+  <div class="tab-content">
+    <div class="book-list">
+      <div class="book-card">
+        <div class="book-title">设计心理学（全套）</div>
+        <div class="book-meta">唐纳德 · 诺曼 / 设计基础 · 必读</div>
+        <div class="book-why">帮你建立"用户本质需求"的思维框架。这个框架在AI时代反而更值钱——AI能生成方案，但识别"什么是真正的问题"需要诺曼式的思维。</div>
+        <span class="book-week">Week 1 · 精读第1-2章</span>
+      </div>
+      <div class="book-card">
+        <div class="book-title">AI 2041</div>
+        <div class="book-meta">李开复 & 陈楸帆 / AI趋势 · 想象力</div>
+        <div class="book-why">不是预测，是帮你打开"AI能做什么"的想象力边界。重点读科幻短篇部分，观察作者如何想象AI改变日常生活的方式。</div>
+        <span class="book-week">Week 1 · 读1个短篇</span>
+      </div>
+      <div class="book-card">
+        <div class="book-title">Prompt Engineering Guide</div>
+        <div class="book-meta">promptingguide.ai / 在线 · 免费 · 中文版</div>
+        <div class="book-why">目前最系统的提示工程在线指南。每周读一个章节，配合实际练习，4周可以读完核心部分。第2周从这里开始。</div>
+        <span class="book-week">Week 2 · 精读基础概念</span>
+      </div>
+      <div class="book-card">
+        <div class="book-title">思考，快与慢</div>
+        <div class="book-meta">丹尼尔 · 卡尼曼 / 认知科学 · 思维底层</div>
+        <div class="book-why">理解人类决策的两个系统，对设计AI交互界面有直接帮助。当你设计"AI怎么跟用户对话"时，这本书的框架会帮你少走弯路。</div>
+        <span class="book-week">Week 2 · 读"两个系统"概要</span>
+      </div>
+      <div class="book-card">
+        <div class="book-title">设计中的设计</div>
+        <div class="book-meta">原研哉 / 设计哲学 · 灵感</div>
+        <div class="book-why">"设计不是创造新东西，而是重新发现已知事物的意义"——这句话在AI时代有新的含义：AI能生成无数方案，但"重新发现意义"仍然只能由人完成。</div>
+        <span class="book-week">Week 3 · 读"什么是设计"</span>
+      </div>
+      <div class="book-card">
+        <div class="book-title">官方提示工程文档</div>
+        <div class="book-meta">OpenAI / Anthropic / 实用 · 持续参考</div>
+        <div class="book-why">比任何二手书都更准。重点读"如何描述上下文"和"如何让AI扮演角色"。在第2周的提问练习里随时翻阅。</div>
+        <span class="book-week">Week 2-4 · 持续参考</span>
+      </div>
+    </div>
+
+    <div class="tips-box">
+      <div class="tips-title">阅读策略</div>
+      <div class="tips-list">
+        ① <strong>不追求读完</strong>：精读相关章节即可，每本书的核心思想10%就够你用<br>
+        ② <strong>读完立刻应用</strong>：每次阅读后，强迫自己问"这个观点能用在我的什么设计上"<br>
+        ③ <strong>建立"金句库"</strong>：把读到的好句子摘到笔记，未来写文章时直接用
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3: PH观察指南 -->
+  <div class="tab-content">
+    <div class="ph-list">
+      <div class="ph-step">
+        <div class="ph-step-num">01</div>
+        <div>
+          <div class="ph-step-title">每周固定时间刷 PH AI 分类</div>
+          <div class="ph-step-desc">第1-3周每周固定2次：周三（中期观察）+ 周日（深度观察）。每次15-20分钟。</div>
+        </div>
+      </div>
+      <div class="ph-step">
+        <div class="ph-step-num">02</div>
+        <div>
+          <div class="ph-step-title">问自己3个问题</div>
+          <div class="ph-step-desc">① 没有AI，这个产品会存在吗？② 它改变了用户的什么行为？③ 如果我是它的设计师，我会怎么做不一样的决策？</div>
+        </div>
+      </div>
+      <div class="ph-step">
+        <div class="ph-step-num">03</div>
+        <div>
+          <div class="ph-step-title">关注"AI-native"产品，而非"AI功能"产品</div>
+          <div class="ph-step-desc">v0.dev、Notion AI 是"AI功能"。真正的 AI-native 是那些"没有AI就完全不存在"的产品，观察它们的交互设计。</div>
+        </div>
+      </div>
+      <div class="ph-step">
+        <div class="ph-step-num">04</div>
+        <div>
+          <div class="ph-step-title">记录"哇时刻"</div>
+          <div class="ph-step-desc">每次看到一个设计细节让你"哇"——马上截图+记录为什么。这些"哇时刻"就是你设计灵感的来源库。</div>
+        </div>
+      </div>
+      <div class="ph-step">
+        <div class="ph-step-num">05</div>
+        <div>
+          <div class="ph-step-title">不要只看好评，看差评</div>
+          <div class="ph-step-desc">PH评论区的差评往往比好评更有价值。"这个AI总是理解错我的意思"——这就是你未来设计AI交互时要避免的坑。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tips-box">
+      <div class="tips-title">其他推荐观察源</div>
+      <div class="tips-list">
+        ① <strong>Mobbin</strong>：移动端AI设计案例库，质量高<br>
+        ② <strong>Godly.website</strong>：精选好设计网站，常有AI产品<br>
+        ③ <strong>Refind</strong>：每天精选5篇设计/AI相关文章<br>
+        ④ <strong>即刻"AI产品库"圈子</strong>：中文圈AI产品观察<br>
+        ⑤ <strong>X / Twitter</strong>：follow @geoffreylitt @aiandi @sahil（产品 + 设计 + AI）
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Tips -->
+  <div class="tips-box">
+    <div class="tips-title">给你的特别提醒</div>
+    <div class="tips-list">
+      ① <strong>完美主义是刹车</strong>：第一周做得烂没关系，重要的是开始<br>
+      ② <strong>记录比完成更重要</strong>：每天3分钟记录"今天AI给了我什么新启发"，比做完所有任务更有价值<br>
+      ③ <strong>用你正在做的项目当练习素材</strong>：PC客户端改版就是最好的练习对象，不用额外找题目<br>
+      ④ <strong>4周后不用结束</strong>：这是起点，不是终点。建立"AI协作笔记"习惯，比完成4周计划更重要<br>
+      ⑤ <strong>每周可以跳过1天</strong>：备孕期+全职工作，给自己留弹性，不要为了打卡而打卡
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">AI Collaboration Training · 2026</div>
+
+<script>
+  function switchTopTab(idx) {
+    document.querySelectorAll('.top-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+    document.querySelectorAll('.tab-content').forEach((c,i) => c.classList.toggle('active', i===idx));
+  }
+  
+  function switchWeek(w) {
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById('wt' + i).classList.toggle('active', i === w);
+      document.getElementById('wp' + i).classList.toggle('active', i === w);
+    }
+    localStorage.setItem('ai-training-current-week', w);
+  }
+  
+  function tc(el, id) {
+    el.classList.toggle('checked');
+    saveProgress();
+  }
+  
+  function saveProgress() {
+    const checks = {};
+    document.querySelectorAll('.task-check').forEach(el => {
+      checks[el.id] = el.classList.contains('checked');
+    });
+    localStorage.setItem('ai-training-progress-v3', JSON.stringify(checks));
+    updateProgress();
+  }
+  
+  function loadProgress() {
+    const data = localStorage.getItem('ai-training-progress-v3');
+    if (data) {
+      const checks = JSON.parse(data);
+      Object.keys(checks).forEach(id => {
+        const el = document.getElementById(id);
+        if (el && checks[id]) el.classList.add('checked');
+      });
+    }
+    const savedWeek = localStorage.getItem('ai-training-current-week');
+    if (savedWeek) switchWeek(parseInt(savedWeek));
+    updateProgress();
+  }
+  
+  function updateProgress() {
+    const total = document.querySelectorAll('.task-check').length;
+    const checked = document.querySelectorAll('.task-check.checked').length;
+    const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+    
+    for (let w = 1; w <= 4; w++) {
+      const start = (w - 1) * 7 + 1;
+      const end = w * 7;
+      let wChecked = 0;
+      let wTotal = 0;
+      for (let d = start; d <= end; d++) {
+        document.querySelectorAll(`[id^="d${d}t"]`).forEach(el => {
+          wTotal++;
+          if (el.classList.contains('checked')) wChecked++;
+        });
+      }
+      const stat = document.getElementById(`w${w}stat`);
+      const wtp = document.getElementById(`wtp${w}`);
+      if (stat) stat.textContent = `${wChecked}/${wTotal}`;
+      if (wtp) wtp.textContent = `${wChecked}/${wTotal}`;
+    }
+  }
+  
+  loadProgress();
+</script>
+
+</body>
+</html>
